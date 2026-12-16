@@ -179,19 +179,21 @@ function MomentArchiveApp() {
       },
     );
 
-    fetch('/api/archive')
-      .then(async (res) => {
-        if (!res.ok) return null;
-        return (await res.json()) as ArchiveOverlayState;
-      })
-      .then((overlay) => {
-        if (overlay) {
-          setServerOverlay(overlay);
-        }
-      })
-      .catch(() => {
-        // Ignore transient archive overlay read failures
-      });
+    if (!window.location.hostname.endsWith('.github.io')) {
+      fetch('/api/archive')
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return (await res.json()) as ArchiveOverlayState;
+        })
+        .then((overlay) => {
+          if (overlay) {
+            setServerOverlay(overlay);
+          }
+        })
+        .catch(() => {
+          // Ignore transient archive overlay read failures
+        });
+    }
 
     return () => {
       unsubMoments();

@@ -10,6 +10,15 @@ interface MomentImageProps {
   className?: string;
 }
 
+function resolveAssetUrl(url: string): string {
+  if (!url) return '';
+  if (url.startsWith('/src/assets/')) {
+    const base = import.meta.env.BASE_URL || '/';
+    return `${base.endsWith('/') ? base : `${base}/`}${url.slice(1)}`;
+  }
+  return url;
+}
+
 export function MomentImage({
   imageUrl,
   localMediaKey,
@@ -17,7 +26,7 @@ export function MomentImage({
   title,
   className = 'w-full h-full object-cover',
 }: MomentImageProps) {
-  const [resolvedSrc, setResolvedSrc] = useState<string>(imageUrl || '');
+  const [resolvedSrc, setResolvedSrc] = useState<string>(() => resolveAssetUrl(imageUrl || ''));
   const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
@@ -30,11 +39,11 @@ export function MomentImage({
         if (dataUrl) {
           setResolvedSrc(dataUrl);
         } else {
-          setResolvedSrc(imageUrl || '');
+          setResolvedSrc(resolveAssetUrl(imageUrl || ''));
         }
       });
     } else {
-      setResolvedSrc(imageUrl || '');
+      setResolvedSrc(resolveAssetUrl(imageUrl || ''));
     }
 
     return () => {
