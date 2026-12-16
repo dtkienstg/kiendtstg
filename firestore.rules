@@ -1,0 +1,291 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isSiteOwner() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'kienm3525002@gstudent.ctu.edu.vn';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMomentBody(data) {
+      return data.uid is string
+        && isValidId(data.uid)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.story is string
+        && data.story.size() >= 1
+        && data.story.size() <= 2000
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 40
+        && data.category in ['Buổi sáng', 'Phố phường', 'Gia đình & Bạn bè', 'Bữa cơm', 'Du ngoạn']
+        && data.location is string
+        && data.location.size() <= 100
+        && data.mood is string
+        && data.mood.size() <= 40
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 600
+        && data.localMediaKey is string
+        && data.localMediaKey.size() <= 128
+        && data.aspectRatio is string
+        && data.aspectRatio.size() >= 3
+        && data.aspectRatio.size() <= 8
+        && data.aspectRatio in ['16:9', '4:3', '3:4', '1:1']
+        && data.isFavorite is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteCopyMap(copy) {
+      return copy is map
+        && copy.keys().hasAll([
+          'brandName', 'heroKicker', 'heroTitle', 'heroSubtitle',
+          'welcomeEyebrow', 'welcomeTitle', 'welcomeSubtitle', 'welcomeBody', 'welcomeCta',
+          'marqueePhrases', 'galleryKicker', 'galleryTitleEditorial', 'galleryTitleGrid',
+          'galleryTitleTimeline', 'themesKicker', 'themesTitle', 'themesSubtitle',
+          'aboutKicker', 'aboutTitle', 'aboutParagraph1', 'aboutParagraph2',
+          'footerLeft', 'footerRight'
+        ])
+        && copy.keys().hasOnly([
+          'brandName', 'heroKicker', 'heroTitle', 'heroSubtitle',
+          'welcomeEyebrow', 'welcomeTitle', 'welcomeSubtitle', 'welcomeBody', 'welcomeCta',
+          'marqueePhrases', 'galleryKicker', 'galleryTitleEditorial', 'galleryTitleGrid',
+          'galleryTitleTimeline', 'themesKicker', 'themesTitle', 'themesSubtitle',
+          'aboutKicker', 'aboutTitle', 'aboutParagraph1', 'aboutParagraph2',
+          'footerLeft', 'footerRight'
+        ])
+        && copy.brandName is string && copy.brandName.size() >= 1 && copy.brandName.size() <= 80
+        && copy.heroKicker is string && copy.heroKicker.size() >= 1 && copy.heroKicker.size() <= 80
+        && copy.heroTitle is string && copy.heroTitle.size() >= 1 && copy.heroTitle.size() <= 160
+        && copy.heroSubtitle is string && copy.heroSubtitle.size() >= 1 && copy.heroSubtitle.size() <= 600
+        && copy.welcomeEyebrow is string && copy.welcomeEyebrow.size() >= 1 && copy.welcomeEyebrow.size() <= 80
+        && copy.welcomeTitle is string && copy.welcomeTitle.size() >= 1 && copy.welcomeTitle.size() <= 80
+        && copy.welcomeSubtitle is string && copy.welcomeSubtitle.size() >= 1 && copy.welcomeSubtitle.size() <= 80
+        && copy.welcomeBody is string && copy.welcomeBody.size() >= 1 && copy.welcomeBody.size() <= 600
+        && copy.welcomeCta is string && copy.welcomeCta.size() >= 1 && copy.welcomeCta.size() <= 80
+        && copy.marqueePhrases is list
+        && copy.marqueePhrases.size() >= 1
+        && copy.marqueePhrases.size() <= 16
+        && copy.marqueePhrases[0] is string
+        && copy.marqueePhrases[0].size() >= 1
+        && copy.marqueePhrases[0].size() <= 80
+        && copy.galleryKicker is string && copy.galleryKicker.size() >= 1 && copy.galleryKicker.size() <= 80
+        && copy.galleryTitleEditorial is string && copy.galleryTitleEditorial.size() >= 1 && copy.galleryTitleEditorial.size() <= 80
+        && copy.galleryTitleGrid is string && copy.galleryTitleGrid.size() >= 1 && copy.galleryTitleGrid.size() <= 80
+        && copy.galleryTitleTimeline is string && copy.galleryTitleTimeline.size() >= 1 && copy.galleryTitleTimeline.size() <= 80
+        && copy.themesKicker is string && copy.themesKicker.size() >= 1 && copy.themesKicker.size() <= 80
+        && copy.themesTitle is string && copy.themesTitle.size() >= 1 && copy.themesTitle.size() <= 160
+        && copy.themesSubtitle is string && copy.themesSubtitle.size() >= 1 && copy.themesSubtitle.size() <= 600
+        && copy.aboutKicker is string && copy.aboutKicker.size() >= 1 && copy.aboutKicker.size() <= 80
+        && copy.aboutTitle is string && copy.aboutTitle.size() >= 1 && copy.aboutTitle.size() <= 160
+        && copy.aboutParagraph1 is string && copy.aboutParagraph1.size() >= 1 && copy.aboutParagraph1.size() <= 600
+        && copy.aboutParagraph2 is string && copy.aboutParagraph2.size() >= 1 && copy.aboutParagraph2.size() <= 600
+        && copy.footerLeft is string && copy.footerLeft.size() >= 1 && copy.footerLeft.size() <= 160
+        && copy.footerRight is string && copy.footerRight.size() >= 1 && copy.footerRight.size() <= 80;
+    }
+
+    match /public_moments/{momentId} {
+      allow get: if isValidId(momentId) && (resource == null || existing().isPublic == true);
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isValidId(momentId)
+        && isSiteOwner()
+        && incoming().keys().hasAll([
+          'uid', 'isPublic', 'title', 'story', 'date', 'category',
+          'location', 'mood', 'imageUrl', 'localMediaKey',
+          'aspectRatio', 'isFavorite', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'uid', 'isPublic', 'title', 'story', 'date', 'category',
+          'location', 'mood', 'imageUrl', 'localMediaKey',
+          'aspectRatio', 'isFavorite', 'createdAt', 'updatedAt'
+        ])
+        && isValidMomentBody(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(momentId)
+        && isSiteOwner()
+        && isValidMomentBody(incoming())
+        && incoming().isPublic == true
+        && incoming().uid == existing().uid
+        && incoming().isPublic == existing().isPublic
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'story', 'date', 'category', 'location',
+            'mood', 'imageUrl', 'localMediaKey', 'aspectRatio',
+            'isFavorite', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(momentId) && isSiteOwner();
+    }
+
+    match /public_site/{settingId} {
+      allow get: if settingId == 'siteCopy';
+      allow list: if false;
+
+      allow create: if settingId == 'siteCopy'
+        && isSiteOwner()
+        && incoming().keys().hasAll(['uid', 'copy', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'copy', 'createdAt', 'updatedAt'])
+        && incoming().uid is string
+        && isValidId(incoming().uid)
+        && incoming().uid == request.auth.uid
+        && isValidSiteCopyMap(incoming().copy)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if settingId == 'siteCopy'
+        && isSiteOwner()
+        && isValidSiteCopyMap(incoming().copy)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['copy', 'updatedAt']);
+
+      allow delete: if settingId == 'siteCopy' && isSiteOwner();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+
+      match /moments/{momentId} {
+        allow get: if isValidId(userId) && isValidId(momentId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(momentId)
+          && isOwner(userId)
+          && incoming().keys().hasAll([
+            'uid', 'title', 'story', 'date', 'category',
+            'location', 'mood', 'imageUrl', 'localMediaKey',
+            'aspectRatio', 'isFavorite', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'uid', 'title', 'story', 'date', 'category',
+            'location', 'mood', 'imageUrl', 'localMediaKey',
+            'aspectRatio', 'isFavorite', 'createdAt', 'updatedAt'
+          ])
+          && isValidMomentBody(incoming())
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(momentId)
+          && isOwner(userId)
+          && isValidMomentBody(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'story', 'date', 'category', 'location',
+              'mood', 'imageUrl', 'localMediaKey', 'aspectRatio',
+              'isFavorite', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(momentId) && isOwner(userId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && settingId == 'siteCopy' && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && settingId == 'siteCopy'
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'copy', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'copy', 'createdAt', 'updatedAt'])
+          && incoming().uid is string
+          && isValidId(incoming().uid)
+          && incoming().uid == userId
+          && isValidSiteCopyMap(incoming().copy)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && settingId == 'siteCopy'
+          && isOwner(userId)
+          && isValidSiteCopyMap(incoming().copy)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['copy', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && settingId == 'siteCopy' && isOwner(userId);
+      }
+    }
+  }
+}

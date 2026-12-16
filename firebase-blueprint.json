@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal archive owner profile tied to authenticated Google account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "Moment": {
+      "title": "Moment",
+      "description": "An everyday personal moment entry with story, photo reference, date, location, mood, and theme category.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "story": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "Buổi sáng",
+            "Phố phường",
+            "Gia đình & Bạn bè",
+            "Bữa cơm",
+            "Du ngoạn"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "mood": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "localMediaKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "aspectRatio": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8,
+          "enum": ["16:9", "4:3", "3:4", "1:1"]
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "title",
+        "story",
+        "date",
+        "category",
+        "location",
+        "mood",
+        "imageUrl",
+        "localMediaKey",
+        "aspectRatio",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicMoment": {
+      "title": "PublicMoment",
+      "description": "Published read-only moment entry visible to all visitors, writable exclusively by the verified site owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "story": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "Buổi sáng",
+            "Phố phường",
+            "Gia đình & Bạn bè",
+            "Bữa cơm",
+            "Du ngoạn"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "mood": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "localMediaKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "aspectRatio": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8,
+          "enum": ["16:9", "4:3", "3:4", "1:1"]
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "isPublic",
+        "title",
+        "story",
+        "date",
+        "category",
+        "location",
+        "mood",
+        "imageUrl",
+        "localMediaKey",
+        "aspectRatio",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Customized editorial headings, welcome copy, marquee scrolling phrases, and footer text.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "copy": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "copy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner profile document storing archive owner display name and timestamps."
+    },
+    "/users/{userId}/moments/{momentId}": {
+      "schema": {
+        "$ref": "#/entities/Moment"
+      },
+      "description": "Private per-user backup moments collection."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteSettings"
+      },
+      "description": "Private per-user settings document."
+    },
+    "/public_moments/{momentId}": {
+      "schema": {
+        "$ref": "#/entities/PublicMoment"
+      },
+      "description": "Public read-only showcase moments editable exclusively by the site owner."
+    },
+    "/public_site/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteSettings"
+      },
+      "description": "Public read-only website copy & marquee document editable exclusively by the site owner."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Nếp Sống",
+  "description": "Không gian lưu trữ và chiêm ngưỡng những khoảnh khắc đời thường đầy cảm xúc.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
