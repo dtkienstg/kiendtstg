@@ -14,3 +14,11 @@ export function isSiteOwnerUser(
   if (typeof user.email !== 'string') return false;
   return user.email.trim().toLowerCase() === SITE_OWNER_EMAIL.toLowerCase();
 }
+
+export function isInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo|Line\/|MicroMessenger|TikTok|BytedanceWebview|;\s*wv\)/i.test(
+    ua,
+  );
+}

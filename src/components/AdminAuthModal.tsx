@@ -1,8 +1,22 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Eye, EyeOff, KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Server,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { getApiUrl, isStaticHostWithoutApi } from '../utils/apiBase';
-import { SITE_OWNER_EMAIL } from '../utils/ownerAuth';
+import {
+  getApiUrl,
+  getCustomApiBaseUrl,
+  isStaticHostWithoutApi,
+  setCustomApiBaseUrl,
+} from '../utils/apiBase';
+import { isInAppBrowser, SITE_OWNER_EMAIL } from '../utils/ownerAuth';
 import { MotionButton } from './MotionButton';
 
 export interface AdminSessionInfo {
@@ -41,57 +55,52 @@ export function AdminAuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [serverUrlInput, setServerUrlInput] = useState('');
+  const [connectedCustomServer, setConnectedCustomServer] = useState('');
+  const [inAppBrowser] = useState(() => isInAppBrowser());
+
+  const loadServerStatus = useCallback(async () => {
+    setConnectedCustomServer(getCustomApiBaseUrl());
+
+    if (isStaticHostWithoutApi()) {
+      setMode('static_firebase');
+      return;
+    }
+
+    setMode('loading');
+    try {
+      const res = await fetch(getApiUrl('/api/admin/status'));
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('STATIC_HOST');
+      }
+      const data = (await res.json()) as {
+        mode: 'setup_required' | 'configured' | 'claimed';
+        defaultUsername?: string;
+      };
+      setMode(data.mode);
+      if (data.defaultUsername) {
+        setUsername(data.defaultUsername);
+      }
+    } catch {
+      setMode('static_firebase');
+      if (getCustomApiBaseUrl()) {
+        setErrorMsg(
+          'Không kết nối được tới máy chủ đã lưu. Vui lòng kiểm tra lại địa chỉ HTTPS hoặc dùng Google chủ sở hữu.',
+        );
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-    let active = true;
     setPassword('');
     setConfirmPassword('');
     setErrorMsg(null);
     setShowPassword(false);
-
-    if (isStaticHostWithoutApi()) {
-      setMode('static_firebase');
-      return () => {
-        active = false;
-      };
-    }
-
-    setMode('loading');
-
-    fetch(getApiUrl('/api/admin/status'))
-      .then(async (res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (!res.ok || !contentType.includes('application/json')) {
-          throw new Error('STATIC_HOST');
-        }
-        return (await res.json()) as {
-          mode: 'setup_required' | 'configured' | 'claimed';
-          defaultUsername?: string;
-        };
-      })
-      .then((data) => {
-        if (!active) return;
-        setMode(data.mode);
-        if (data.defaultUsername) {
-          setUsername(data.defaultUsername);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (err instanceof Error && err.message === 'STATIC_HOST') {
-          setMode('static_firebase');
-          setErrorMsg(null);
-          return;
-        }
-        setMode('static_firebase');
-        setErrorMsg(null);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [isOpen]);
+    setServerUrlInput(getCustomApiBaseUrl());
+    void loadServerStatus();
+  }, [isOpen, loadServerStatus]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -103,6 +112,24 @@ export function AdminAuthModal({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
+
+  const handleConnectCustomServer = () => {
+    setErrorMsg(null);
+    const saved = setCustomApiBaseUrl(serverUrlInput);
+    if (!saved) {
+      setErrorMsg('Vui lòng nhập đường dẫn máy chủ hợp lệ bắt đầu bằng https://');
+      return;
+    }
+    void loadServerStatus();
+  };
+
+  const handleDisconnectCustomServer = () => {
+    setErrorMsg(null);
+    setCustomApiBaseUrl('');
+    setServerUrlInput('');
+    setConnectedCustomServer('');
+    setMode('static_firebase');
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -166,9 +193,8 @@ export function AdminAuthModal({
       });
       onClose();
     } catch {
-      setMode('static_firebase');
       setErrorMsg(
-        'Máy chủ đăng nhập bằng mật khẩu chưa khả dụng trên tên miền này. Vui lòng dùng nút Đăng nhập bằng Google bên dưới.',
+        'Không kết nối được máy chủ đăng nhập mật khẩu. Bạn có thể dùng nút Đăng nhập bằng Google chủ sở hữu bên dưới.',
       );
     } finally {
       setSubmitting(false);
@@ -206,7 +232,7 @@ export function AdminAuthModal({
             exit={{ opacity: 0, y: 48, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#0B0B10] rounded-t-3xl sm:rounded-2xl border border-white/15 shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden text-white max-h-[92vh] overflow-y-auto"
+            className="w-full max-w-md bg-[#0B0B10] rounded-t-3xl sm:rounded-2xl border border-white/15 shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden text-white max-h-[92vh] overflow-y-auto pb-safe"
           >
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center">
               <span className="w-10 h-1 rounded-full bg-white/20" aria-hidden="true" />
@@ -250,6 +276,18 @@ export function AdminAuthModal({
             </div>
 
             <div className="p-5 sm:p-6 space-y-4">
+              {inAppBrowser && (
+                <div
+                  role="status"
+                  className="p-3.5 rounded-xl bg-[#271B07] border border-[#FBBF24]/45 text-xs text-[#FDE68A] leading-relaxed flex items-start gap-2.5"
+                >
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FBBF24]" aria-hidden="true" />
+                  <span>
+                    Bạn đang mở trang bên trong ứng dụng (Zalo / Facebook / TikTok). Google chặn đăng nhập ở trình duyệt tích hợp — hãy chạm nút <strong>⋯</strong> và chọn <strong>Mở bằng Safari hoặc Chrome</strong>.
+                  </span>
+                </div>
+              )}
+
               {visibleError && (
                 <div
                   role="alert"
@@ -263,15 +301,13 @@ export function AdminAuthModal({
                 <div className="space-y-4">
                   <div className="p-3.5 rounded-xl bg-[#0D1624] border border-[#38BDF8]/30 text-xs text-slate-200 leading-relaxed space-y-2">
                     <p>
-                      Phiên bản trên <strong>GitHub Pages</strong> là web tĩnh (không chạy máy chủ Node.js{' '}
-                      <code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/50 text-[#38BDF8]">
-                        /api/admin
-                      </code>
-                      ).
+                      Trên điện thoại khi mở từ <strong>GitHub Pages</strong>, hệ thống luôn bật bảng chọn tài khoản Google để bạn chọn đúng Gmail quản trị:
                     </p>
-                    <p className="text-slate-300">
-                      Hãy nhấn nút bên dưới để đăng nhập bằng Google chủ sở hữu (
-                      <span className="text-[#4ADE80] font-medium">{SITE_OWNER_EMAIL}</span>) và chỉnh sửa, lưu ảnh trực tiếp qua Firebase.
+                    <p className="text-[#4ADE80] font-semibold break-all">
+                      {SITE_OWNER_EMAIL}
+                    </p>
+                    <p className="text-slate-400">
+                      Lưu ý: Nếu điện thoại đang đăng nhập sẵn một Gmail khác, hãy chọn đúng địa chỉ phía trên hoặc bấm <em>Dùng một tài khoản khác</em>.
                     </p>
                   </div>
 
@@ -279,33 +315,49 @@ export function AdminAuthModal({
                     onClick={handleGoogleClick}
                     disabled={googleBusy}
                     withSheen
-                    className="group w-full min-h-[46px] justify-center py-2.5 px-4 text-sm font-semibold bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white rounded-xl hover:brightness-110 shadow-[0_12px_28px_-10px_rgba(37,99,235,0.75)] transition-all cursor-pointer disabled:opacity-50"
+                    className="group w-full min-h-[48px] justify-center py-2.5 px-4 text-sm font-semibold bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white rounded-xl hover:brightness-110 shadow-[0_12px_28px_-10px_rgba(37,99,235,0.75)] transition-all cursor-pointer disabled:opacity-50"
                   >
                     <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                     <span>
                       {googleBusy
-                        ? 'Đang kết nối Google...'
-                        : 'Đăng nhập bằng Google chủ sở hữu'}
+                        ? 'Đang mở bảng chọn Google...'
+                        : 'Chọn tài khoản Google quản trị'}
                     </span>
                   </MotionButton>
 
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    Nếu Google báo chưa cấp phép tên miền, hãy thêm{' '}
-                    <code className="font-mono text-slate-200">
-                      {typeof window !== 'undefined' ? window.location.hostname : 'dtkienstg.github.io'}
-                    </code>{' '}
-                    vào mục <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>.
-                  </p>
+                  <details className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-slate-300">
+                    <summary className="cursor-pointer font-medium text-slate-200 select-none py-1">
+                      Muốn đăng nhập bằng tên &quot;admin&quot; + mật khẩu?
+                    </summary>
+                    <div className="pt-2.5 space-y-2.5 text-slate-400 leading-relaxed border-t border-white/10 mt-2">
+                      <p>
+                        Tài khoản <code className="font-mono text-slate-200">admin</code> cần máy chủ Node.js (GitHub Pages là web tĩnh nên không có máy chủ kèm theo). Bạn có thể nhập địa chỉ máy chủ AI Studio / Node.js để đăng nhập bằng mật khẩu ngay tại đây:
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="url"
+                          value={serverUrlInput}
+                          onChange={(e) => setServerUrlInput(e.target.value)}
+                          placeholder="https://...run.app"
+                          className="flex-1 min-h-[40px] px-3 py-1.5 text-xs bg-[#050508] border border-white/15 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#38BDF8]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleConnectCustomServer}
+                          className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg text-white transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Server className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Kết nối</span>
+                        </button>
+                      </div>
+                    </div>
+                  </details>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {mode === 'setup_required' ? (
                     <p className="text-xs text-slate-200 leading-relaxed bg-[#0D1624] border border-[#38BDF8]/30 rounded-xl p-3">
-                      Máy chủ chưa có mật khẩu quản trị. Hãy thiết lập tên đăng nhập và mật khẩu của bạn ngay tại đây (hoặc cấu hình biến{' '}
-                      <code className="font-mono text-[11px] bg-black/50 px-1 py-0.5 rounded border border-white/15">
-                        ADMIN_PASSWORD
-                      </code>{' '}
-                      trong <strong>Settings &rarr; Secrets</strong>).
+                      Máy chủ chưa có mật khẩu quản trị. Hãy thiết lập tên đăng nhập và mật khẩu của bạn ngay tại đây.
                     </p>
                   ) : (
                     <p className="text-xs text-slate-400 leading-relaxed">
@@ -420,8 +472,21 @@ export function AdminAuthModal({
                     rippleColor="rgba(56, 189, 248, 0.2)"
                     className="w-full min-h-[44px] justify-center py-2.5 px-4 text-xs font-semibold bg-white/8 border border-white/15 rounded-xl text-slate-200 hover:border-[#38BDF8]/60 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {googleBusy ? 'Đang kết nối Google...' : 'Đăng nhập bằng Google chủ sở hữu'}
+                    {googleBusy ? 'Đang mở bảng chọn Google...' : 'Đăng nhập bằng Google chủ sở hữu'}
                   </MotionButton>
+
+                  {connectedCustomServer && (
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+                      <span className="truncate">Máy chủ: {connectedCustomServer}</span>
+                      <button
+                        type="button"
+                        onClick={handleDisconnectCustomServer}
+                        className="text-[#38BDF8] hover:underline shrink-0 cursor-pointer"
+                      >
+                        Ngắt kết nối
+                      </button>
+                    </div>
+                  )}
                 </form>
               )}
             </div>

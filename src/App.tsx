@@ -140,20 +140,36 @@ function MomentArchiveApp() {
   }, [isOwner]);
 
   useEffect(() => {
-    void getRedirectResult(auth).catch((err) => {
-      const code = (err as { code?: string })?.code;
-      if (code === 'auth/unauthorized-domain') {
-        setStatusError(
-          `Tên miền ${window.location.hostname} chưa được thêm vào Authorized domains trong Firebase Authentication.`,
-        );
-      }
-    });
+    void getRedirectResult(auth)
+      .then(async (result) => {
+        if (result?.user && !isSiteOwnerUser(result.user)) {
+          const pickedEmail = result.user.email || 'chưa xác định';
+          await signOut(auth).catch(() => {});
+          const msg = `Tài khoản Google "${pickedEmail}" không phải chủ sở hữu. Vui lòng chọn đúng Gmail ${SITE_OWNER_EMAIL}.`;
+          setAuthModalError(msg);
+          setStatusError(msg);
+          setAuthModalOpen(true);
+        }
+      })
+      .catch((err) => {
+        const code = (err as { code?: string })?.code;
+        let msg = '';
+        if (code === 'auth/unauthorized-domain') {
+          msg = `Tên miền ${window.location.hostname} chưa được thêm vào Authorized domains trong Firebase Authentication.`;
+        } else if (code === 'auth/disallowed-useragent') {
+          msg =
+            'Google chặn đăng nhập trong trình duyệt tích hợp (Zalo/Facebook/TikTok). Hãy mở liên kết này bằng Safari hoặc Chrome.';
+        }
+        if (msg) {
+          setAuthModalError(msg);
+          setStatusError(msg);
+          setAuthModalOpen(true);
+        }
+      });
 
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
-      setStatusError(null);
-      setAuthModalError(null);
       if (nextUser) {
         try {
           await ensureUserProfile(
@@ -325,7 +341,14 @@ function MomentArchiveApp() {
     setStatusError(null);
     setAuthModalError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (!isSiteOwnerUser(cred.user)) {
+        const pickedEmail = cred.user.email || 'chưa xác định';
+        await signOut(auth).catch(() => {});
+        const msg = `Tài khoản Google "${pickedEmail}" không có quyền quản trị. Vui lòng chọn đúng Gmail ${SITE_OWNER_EMAIL}.`;
+        setAuthModalError(msg);
+        return false;
+      }
       return true;
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
@@ -349,8 +372,14 @@ function MomentArchiveApp() {
       let message = 'Không thể đăng nhập Google. Vui lòng thử lại.';
       if (code === 'auth/unauthorized-domain') {
         message = `Tên miền "${window.location.hostname}" chưa được cấp phép trong Firebase Authentication (Authorized domains).`;
-      } else if (code === 'auth/popup-closed-by-user') {
-        message = 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
+      } else if (code === 'auth/disallowed-useragent') {
+        message =
+          'Google chặn đăng nhập trong trình duyệt tích hợp (Zalo / Facebook / TikTok). Vui lòng mở bằng Safari hoặc Chrome.';
+      } else if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        message = 'Bạn đã đóng bảng chọn tài khoản Google trước khi hoàn tất.';
       } else if (code === 'auth/network-request-failed') {
         message = 'Kết nối mạng bị gián đoạn khi liên hệ Google. Vui lòng thử lại.';
       } else if (err instanceof Error && err.message) {
@@ -565,6 +594,34 @@ function MomentArchiveApp() {
       />
 
       <main className="flex-1 overflow-x-clip">
+        {user && !isOwner && (
+          <div
+            role="status"
+            className="bg-[#12101A] border-b border-[#FB7185]/35 px-4 py-3 text-xs text-slate-200"
+          >
+            <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+              <span className="inline-flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-[#FB7185] shrink-0" aria-hidden="true" />
+                <span>
+                  Đang đăng nhập <strong>{user.email}</strong> (chỉ xem). Chủ sở hữu:{' '}
+                  <strong className="text-[#4ADE80]">{SITE_OWNER_EMAIL}</strong>.
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  await handleSignOut();
+                  setAuthModalError(null);
+                  setAuthModalOpen(true);
+                }}
+                className="font-semibold text-[#38BDF8] hover:underline cursor-pointer shrink-0"
+              >
+                Chọn lại tài khoản
+              </button>
+            </div>
+          </div>
+        )}
+
         <HeroSection
           copy={siteCopy}
           showcaseMoments={showcaseMoments}
@@ -643,7 +700,11 @@ function MomentArchiveApp() {
                 </span>
                 <button
                   type="button"
-                  onClick={handleSignOut}
+                  onClick={async () => {
+                    await handleSignOut();
+                    setAuthModalError(null);
+                    setAuthModalOpen(true);
+                  }}
                   className="font-semibold text-[#38BDF8] hover:underline cursor-pointer"
                 >
                   Đổi tài khoản

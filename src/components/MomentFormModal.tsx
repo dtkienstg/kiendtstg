@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PRESET_ARTWORKS } from '../data/seedMoments';
 import type { MomentInput, MomentItem, ValidationErrors } from '../types/moment';
 import { requestAiMomentCaption } from '../utils/aiCaption';
+import { isStaticHostWithoutApi } from '../utils/apiBase';
 import { compressImageFile, saveLocalMedia } from '../utils/mediaStorage';
 import {
   getTodayIsoDate,
@@ -97,6 +98,7 @@ export function MomentFormModal({
         imageDataUrl: source?.imageDataUrl,
         localMediaKey: source?.localMediaKey ?? form.localMediaKey,
         imageUrl: source?.imageUrl ?? form.imageUrl,
+        aspectRatio: form.aspectRatio,
         hint: form.location || form.mood,
       });
 
@@ -110,7 +112,10 @@ export function MomentFormModal({
           preserveFilledText && prev.story.trim()
             ? prev.story
             : suggestion.story,
-        mood: suggestion.mood || prev.mood,
+        mood:
+          preserveFilledText && prev.mood.trim()
+            ? prev.mood
+            : suggestion.mood || prev.mood,
         category: suggestion.category || prev.category,
         location:
           preserveFilledText && prev.location.trim()
@@ -118,7 +123,11 @@ export function MomentFormModal({
             : suggestion.location || prev.location,
       }));
       setErrors((prev) => ({ ...prev, title: undefined, story: undefined }));
-      setAiNotice('AI đã viết gợi ý tiêu đề, cảm xúc và lời bình cho bức ảnh.');
+      setAiNotice(
+        suggestion.source === 'gemini'
+          ? 'AI đã viết gợi ý tiêu đề, cảm xúc và lời bình cho bức ảnh.'
+          : 'Đã tự động phân tích ánh sáng và khung hình để gợi ý tiêu đề, chủ đề và lời bình.',
+      );
     } catch (err) {
       setAiError(
         err instanceof Error
@@ -239,7 +248,15 @@ export function MomentFormModal({
                       ) : (
                         <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
-                      <span>{aiLoading ? 'AI đang viết...' : 'AI gợi ý cap'}</span>
+                      <span>
+                        {aiLoading
+                          ? isStaticHostWithoutApi()
+                            ? 'Đang phân tích...'
+                            : 'AI đang viết...'
+                          : isStaticHostWithoutApi()
+                          ? 'Gợi ý theo ảnh'
+                          : 'AI gợi ý cap'}
+                      </span>
                     </MotionButton>
 
                     <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-white border border-slate-200 text-slate-800 rounded-full hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer">
@@ -268,7 +285,11 @@ export function MomentFormModal({
                 {aiLoading && (
                   <p className="text-xs text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl px-3.5 py-2.5 flex items-center gap-2">
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
-                    <span>AI đang ngắm bức ảnh để tự động gợi ý tiêu đề, cảm xúc và lời bình...</span>
+                    <span>
+                      {isStaticHostWithoutApi()
+                        ? 'Đang phân tích ánh sáng và khung hình để gợi ý tiêu đề và lời bình...'
+                        : 'AI đang ngắm bức ảnh để tự động gợi ý tiêu đề, cảm xúc và lời bình...'}
+                    </span>
                   </p>
                 )}
 
@@ -497,7 +518,7 @@ export function MomentFormModal({
                 )}
               </div>
 
-              <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-4 bg-[#F8FAFC]/95 backdrop-blur-xs flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+              <div className="sticky bottom-0 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 px-5 sm:px-6 py-4 bg-[#F8FAFC]/95 backdrop-blur-xs flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
                 <label className="inline-flex items-center gap-2 text-sm text-[#0F172A] cursor-pointer">
                   <input
                     type="checkbox"
