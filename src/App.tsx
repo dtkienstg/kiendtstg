@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -51,6 +53,7 @@ import type {
   ViewMode,
 } from './types/moment';
 import type { SiteCopy, SiteEditorSection } from './types/siteCopy';
+import { getApiUrl, isStaticHostWithoutApi } from './utils/apiBase';
 import {
   EMPTY_ARCHIVE_OVERLAY,
   mergePublicMoments,
@@ -73,6 +76,7 @@ function MomentArchiveApp() {
   const [authBusy, setAuthBusy] = useState(false);
   const [adminSession, setAdminSession] = useState<AdminSessionInfo | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalError, setAuthModalError] = useState<string | null>(null);
 
   const [publicMoments, setPublicMoments] = useState<MomentItem[]>([]);
   const [publicLoaded, setPublicLoaded] = useState(false);
@@ -136,10 +140,20 @@ function MomentArchiveApp() {
   }, [isOwner]);
 
   useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/unauthorized-domain') {
+        setStatusError(
+          `Tên miền ${window.location.hostname} chưa được thêm vào Authorized domains trong Firebase Authentication.`,
+        );
+      }
+    });
+
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
       setStatusError(null);
+      setAuthModalError(null);
       if (nextUser) {
         try {
           await ensureUserProfile(
@@ -179,10 +193,11 @@ function MomentArchiveApp() {
       },
     );
 
-    if (!window.location.hostname.endsWith('.github.io')) {
-      fetch('/api/archive')
+    if (!isStaticHostWithoutApi()) {
+      fetch(getApiUrl('/api/archive'))
         .then(async (res) => {
-          if (!res.ok) return null;
+          const contentType = res.headers.get('content-type') || '';
+          if (!res.ok || !contentType.includes('application/json')) return null;
           return (await res.json()) as ArchiveOverlayState;
         })
         .then((overlay) => {
@@ -268,7 +283,7 @@ function MomentArchiveApp() {
       if (!token) {
         throw new Error('Phiên đăng nhập quản trị không còn hiệu lực.');
       }
-      const res = await fetch(url, {
+      const res = await fetch(getApiUrl(url), {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -305,17 +320,46 @@ function MomentArchiveApp() {
     [adminSession],
   );
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (): Promise<boolean> => {
     setAuthBusy(true);
     setStatusError(null);
+    setAuthModalError(null);
     try {
       await signInWithPopup(auth, googleProvider);
+      return true;
     } catch (err) {
-      setStatusError(
-        err instanceof Error
-          ? err.message
-          : 'Không thể đăng nhập Google. Vui lòng thử lại.',
-      );
+      const code = (err as { code?: string })?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return true;
+        } catch (redirectErr) {
+          const msg =
+            redirectErr instanceof Error
+              ? redirectErr.message
+              : 'Không thể chuyển hướng đăng nhập Google.';
+          setAuthModalError(msg);
+          return false;
+        }
+      }
+
+      let message = 'Không thể đăng nhập Google. Vui lòng thử lại.';
+      if (code === 'auth/unauthorized-domain') {
+        message = `Tên miền "${window.location.hostname}" chưa được cấp phép trong Firebase Authentication (Authorized domains).`;
+      } else if (code === 'auth/popup-closed-by-user') {
+        message = 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Kết nối mạng bị gián đoạn khi liên hệ Google. Vui lòng thử lại.';
+      } else if (err instanceof Error && err.message) {
+        message = err.message;
+      }
+
+      setAuthModalError(message);
+      setStatusError(message);
+      return false;
     } finally {
       setAuthBusy(false);
     }
@@ -510,14 +554,17 @@ function MomentArchiveApp() {
         isSignedIn={Boolean(user || adminSession)}
         isOwner={isOwner}
         authBusy={authBusy}
-        onSignIn={() => setAuthModalOpen(true)}
+        onSignIn={() => {
+          setAuthModalError(null);
+          setAuthModalOpen(true);
+        }}
         onSignOut={handleSignOut}
         onOpenCreate={handleOpenCreate}
         onSelectView={setViewMode}
         onEditBrand={() => handleOpenSiteEditor('hero')}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         <HeroSection
           copy={siteCopy}
           showcaseMoments={showcaseMoments}
@@ -539,7 +586,7 @@ function MomentArchiveApp() {
           id="thu-vien"
           className="scroll-mt-14 bg-[#000000] border-t border-white/10"
         >
-          <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-8 md:py-9 space-y-5">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-5 md:px-8 py-7 sm:py-8 md:py-9 space-y-4 sm:space-y-5">
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -721,9 +768,14 @@ function MomentArchiveApp() {
       <AdminAuthModal
         isOpen={authModalOpen}
         googleBusy={authBusy}
-        onClose={() => setAuthModalOpen(false)}
+        externalError={authModalError}
+        onClose={() => {
+          setAuthModalError(null);
+          setAuthModalOpen(false);
+        }}
         onAdminAuthenticated={(session) => {
           setAdminSession(session);
+          setAuthModalError(null);
           setStatusError(null);
         }}
         onGoogleSignIn={handleGoogleSignIn}
@@ -786,12 +838,12 @@ function MomentArchiveApp() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 16 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="fixed bottom-5 right-5 z-20"
+            className="fixed bottom-18 md:bottom-5 right-4 md:right-5 z-20"
           >
             <MotionButton
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Cuộn lên đầu trang"
-              className="p-2.5 rounded-full bg-[#121218] text-white shadow-lg border border-white/20 hover:bg-[#2563EB] hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-full bg-[#121218]/95 backdrop-blur-sm text-white shadow-lg border border-white/20 hover:bg-[#2563EB] hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </MotionButton>

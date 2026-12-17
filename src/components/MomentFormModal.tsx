@@ -194,33 +194,36 @@ export function MomentFormModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="moment-form-title"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={onClose}
         >
           <motion.div
             key="form-panel"
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            initial={{ opacity: 0, scale: 0.98, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 14 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl"
+            exit={{ opacity: 0, scale: 0.98, y: 40 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
-              <h2 id="moment-form-title" className="font-display text-2xl font-bold text-[#0F172A] tracking-tight">
+            <div className="sm:hidden pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-slate-300" aria-hidden="true" />
+            </div>
+            <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 flex items-center justify-between">
+              <h2 id="moment-form-title" className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
                 {editingMoment ? 'Chỉnh sửa khoảnh khắc' : 'Lưu khoảnh khắc mới'}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng biểu mẫu"
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} noValidate className="p-6 space-y-5">
+            <form onSubmit={handleFormSubmit} noValidate className="p-5 sm:p-6 space-y-5">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#0F172A]">Hình ảnh minh họa</span>

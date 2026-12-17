@@ -45,7 +45,7 @@ export function CollectionsAndAbout({
   return (
     <>
       <section id="chu-de" className="scroll-mt-14 bg-[#050507] border-t border-white/10">
-        <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-9 md:py-10">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-5 md:px-8 py-8 sm:py-9 md:py-10">
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -53,7 +53,7 @@ export function CollectionsAndAbout({
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             onDoubleClick={canEdit ? () => onEditSection('about') : undefined}
             title={canEdit ? 'Nhấp đúp để chỉnh sửa tiêu đề mục chủ đề' : undefined}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 select-none"
+            className="flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-3 mb-5 sm:mb-6 select-none"
           >
             <div className="space-y-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#38BDF8]">
@@ -74,16 +74,16 @@ export function CollectionsAndAbout({
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 sm:pb-0 no-scrollbar">
             {MOMENT_CATEGORIES.map((category, idx) => {
               const isBursting = cardBurst?.id === category;
               return (
                 <motion.button
                   key={category}
                   type="button"
-                  initial={{ opacity: 0, y: 28, scale: 0.94 }}
+                  initial={{ opacity: 0, y: 24, scale: 0.94 }}
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.12 }}
+                  viewport={{ once: true, amount: 0.1 }}
                   whileHover={{ y: -6, scale: 1.02 }}
                   whileTap={{ scale: 0.9 }}
                   transition={{
@@ -95,7 +95,7 @@ export function CollectionsAndAbout({
                     setCardBurst({ id: category, key: Date.now() });
                     onSelectCategoryAndScroll(category);
                   }}
-                  className="relative overflow-hidden text-left bg-[#09090C] border border-white/12 rounded-2xl p-4 flex flex-col justify-between gap-3.5 hover:border-[#38BDF8]/55 hover:bg-[#101218] hover:shadow-[0_20px_44px_-22px_rgba(56,189,248,0.35)] transition-all duration-300 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                  className="relative overflow-hidden text-left w-[72vw] max-w-[260px] sm:w-auto shrink-0 snap-start bg-[#09090C] border border-white/12 rounded-2xl p-4 flex flex-col justify-between gap-3.5 hover:border-[#38BDF8]/55 active:border-[#38BDF8]/70 hover:bg-[#101218] hover:shadow-[0_20px_44px_-22px_rgba(56,189,248,0.35)] transition-all duration-300 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                 >
                   {isBursting && (
                     <motion.span
@@ -121,7 +121,7 @@ export function CollectionsAndAbout({
                         {category}
                       </h3>
                       <ArrowRight
-                        className="w-3.5 h-3.5 text-[#38BDF8] opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0"
+                        className="w-3.5 h-3.5 text-[#38BDF8] opacity-75 sm:opacity-0 sm:-translate-x-1.5 sm:group-hover:opacity-100 sm:group-hover:translate-x-0 transition-all duration-200 shrink-0"
                         aria-hidden="true"
                       />
                     </div>
@@ -147,11 +147,11 @@ export function CollectionsAndAbout({
             : undefined
         }
         title={canEdit ? 'Nhấp đúp để chỉnh sửa phần giới thiệu' : undefined}
-        className="scroll-mt-14 bg-[#000000] border-t border-white/10 select-none"
+        className="scroll-mt-14 bg-[#000000] border-t border-white/10 select-none overflow-x-clip"
       >
-        <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-9 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-5 md:px-8 py-8 sm:py-9 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           <motion.div
-            initial={{ opacity: 0, x: -28 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
@@ -168,7 +168,7 @@ export function CollectionsAndAbout({
             </h2>
           </motion.div>
           <motion.div
-            initial={{ opacity: 0, x: 28 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.48, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
@@ -181,7 +181,7 @@ export function CollectionsAndAbout({
                 <MotionButton
                   onClick={onOpenCreate}
                   withSheen
-                  className="group px-5 py-2 text-xs font-semibold bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white rounded-full hover:brightness-110 shadow-[0_10px_24px_-10px_rgba(37,99,235,0.55)] transition-all cursor-pointer"
+                  className="group min-h-[42px] px-5 py-2 text-xs font-semibold bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white rounded-full hover:brightness-110 shadow-[0_10px_24px_-10px_rgba(37,99,235,0.55)] transition-all cursor-pointer"
                 >
                   <span>Bắt đầu ghi lại khoảnh khắc hôm nay</span>
                   <ArrowRight
@@ -193,7 +193,7 @@ export function CollectionsAndAbout({
                 <MotionButton
                   onClick={scrollToGallery}
                   withSheen
-                  className="group px-5 py-2 text-xs font-semibold bg-white/10 border border-white/15 text-white rounded-full hover:bg-[#2563EB] hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
+                  className="group min-h-[42px] px-5 py-2 text-xs font-semibold bg-white/10 border border-white/15 text-white rounded-full hover:bg-[#2563EB] hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
                 >
                   <span>Khám phá thư viện ảnh</span>
                   <ArrowRight
@@ -212,7 +212,7 @@ export function CollectionsAndAbout({
         title={canEdit ? 'Nhấp đúp để chỉnh sửa chân trang' : undefined}
         className="border-t border-white/10 bg-[#000000] text-slate-400 select-none"
       >
-        <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-5 md:px-8 pt-5 pb-20 md:pb-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-center sm:text-left">
           <p className="font-display font-medium text-sm text-white">
             {copy.footerLeft}
           </p>

@@ -55,13 +55,13 @@ export function WorkspaceToolbar({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="space-y-2.5 pb-4 border-b border-white/10"
+      className="space-y-3 pb-4 border-b border-white/10"
     >
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
         <div
           role="tablist"
           aria-label="Lọc theo chủ đề"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex md:flex-wrap items-center gap-1.5 overflow-x-auto md:overflow-visible no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 py-0.5 snap-x"
         >
           {allCategories.map((category) => {
             const isSelected = selectedCategory === category;
@@ -79,7 +79,7 @@ export function WorkspaceToolbar({
                   setCatBurst({ id: category, key: Date.now() });
                   onSelectCategory(category);
                 }}
-                className={`relative overflow-hidden px-3 py-1 text-xs font-medium rounded-full border transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative overflow-hidden snap-start min-h-[38px] md:min-h-0 px-3.5 md:px-3 py-1.5 md:py-1 text-xs font-medium rounded-full border transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                   isSelected
                     ? 'text-white border-transparent'
                     : 'bg-[#0A0A0D] border-white/10 text-slate-300 hover:text-white hover:border-[#38BDF8]/50 hover:bg-[#13151C] hover:shadow-[0_6px_18px_-8px_rgba(56,189,248,0.45)]'
@@ -110,7 +110,7 @@ export function WorkspaceToolbar({
 
         {(user || adminUsername) && (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-0.5 bg-[#0B0B0F] border border-white/15 rounded-full shrink-0">
+            <div className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-0.5 min-h-[36px] bg-[#0B0B0F] border border-white/15 rounded-full shrink-0">
               <span className="text-xs text-slate-200 max-w-[220px] truncate">
                 {adminUsername
                   ? `Quản trị viên (${adminUsername})`
@@ -123,7 +123,7 @@ export function WorkspaceToolbar({
                 onClick={onSignOut}
                 disabled={authBusy}
                 aria-label="Đăng xuất tài khoản quản trị"
-                className="p-1 text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                className="p-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               </motion.button>
@@ -132,10 +132,10 @@ export function WorkspaceToolbar({
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="relative w-full sm:w-68">
           <Search
-            className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -144,7 +144,7 @@ export function WorkspaceToolbar({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm tiêu đề, địa điểm, cảm xúc..."
             aria-label="Tìm kiếm khoảnh khắc"
-            className="w-full pl-8 pr-7 py-1 text-xs bg-[#0A0A0D] border border-white/15 rounded-full text-white placeholder:text-slate-500 focus:outline-none focus:border-[#38BDF8] transition-colors"
+            className="w-full min-h-[42px] sm:min-h-0 pl-9 pr-9 py-2 sm:py-1 text-sm sm:text-xs bg-[#0A0A0D] border border-white/15 rounded-full text-white placeholder:text-slate-500 focus:outline-none focus:border-[#38BDF8] transition-colors"
           />
           {searchQuery && (
             <motion.button
@@ -152,14 +152,14 @@ export function WorkspaceToolbar({
               whileTap={{ scale: 0.8 }}
               onClick={() => onSearchChange('')}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </motion.button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 overflow-x-auto no-scrollbar py-0.5">
           <motion.button
             type="button"
             whileHover={{ y: -1.5, scale: 1.03 }}
@@ -170,7 +170,7 @@ export function WorkspaceToolbar({
               setFavBurstKey((k) => k + 1);
               onToggleFavoritesOnly();
             }}
-            className={`relative overflow-hidden inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full border transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`relative overflow-hidden inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 sm:py-1 text-xs font-medium rounded-full border transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
               favoritesOnly
                 ? 'bg-[#2563EB]/25 border-[#38BDF8]/70 text-[#38BDF8] shadow-[0_0_20px_-6px_rgba(56,189,248,0.65)]'
                 : 'bg-[#0A0A0D] border-white/15 text-slate-300 hover:text-white hover:border-[#38BDF8]/50 hover:bg-[#13151C]'
@@ -215,7 +215,7 @@ export function WorkspaceToolbar({
                     setViewBurst({ id, key: Date.now() });
                     onViewModeChange(id);
                   }}
-                  className={`relative overflow-hidden inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative overflow-hidden inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active ? 'text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >

@@ -1,4 +1,5 @@
 import type { MomentCategory } from '../types/moment';
+import { getApiUrl, isStaticHostWithoutApi } from './apiBase';
 import { getLocalMedia } from './mediaStorage';
 
 export interface GeneratedCaptionResult {
@@ -15,6 +16,12 @@ export async function requestAiMomentCaption(params: {
   imageUrl?: string;
   hint?: string;
 }): Promise<GeneratedCaptionResult> {
+  if (isStaticHostWithoutApi()) {
+    throw new Error(
+      'Tính năng AI gợi ý caption cần máy chủ Node.js (/api/generate-caption). Bạn vẫn có thể tự nhập tiêu đề và lời bình trực tiếp.',
+    );
+  }
+
   let imageDataUrl = params.imageDataUrl?.trim() || '';
 
   if (!imageDataUrl && params.localMediaKey) {
@@ -29,7 +36,7 @@ export async function requestAiMomentCaption(params: {
     throw new Error('Vui lòng chọn hoặc tải lên một bức ảnh trước khi gọi AI.');
   }
 
-  const response = await fetch('/api/generate-caption', {
+  const response = await fetch(getApiUrl('/api/generate-caption'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

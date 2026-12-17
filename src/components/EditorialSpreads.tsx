@@ -30,27 +30,28 @@ export function EditorialSpreads({
               data-testid="editorial-spread"
               initial={{
                 opacity: 0,
-                x: isImageRight ? 34 : -34,
-                y: 26,
-                scale: 0.97,
+                x: isImageRight ? 24 : -24,
+                y: 24,
+                scale: 0.96,
               }}
               whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.12 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{
-                duration: 0.52,
+                duration: 0.5,
                 delay: Math.min((index % 2) * 0.06, 0.14),
                 ease: [0.16, 1, 0.3, 1],
               }}
               whileHover={{ y: -4 }}
-              className="grid grid-cols-1 lg:grid-cols-12 border border-white/12 rounded-2xl bg-[#08080B] overflow-hidden shadow-[0_18px_44px_-24px_rgba(0,0,0,0.9)] hover:border-[#38BDF8]/50 hover:shadow-[0_24px_56px_-22px_rgba(56,189,248,0.28)] transition-all duration-300 group"
+              whileTap={{ scale: 0.985 }}
+              className="grid grid-cols-1 lg:grid-cols-12 border border-white/12 rounded-2xl bg-[#08080B] overflow-hidden shadow-[0_18px_44px_-24px_rgba(0,0,0,0.9)] hover:border-[#38BDF8]/50 active:border-[#38BDF8]/65 hover:shadow-[0_24px_56px_-22px_rgba(56,189,248,0.28)] transition-all duration-300 group"
             >
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.985 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => onOpenMoment(item)}
                 aria-label={`Xem chi tiết '${item.title}'`}
-                className={`relative lg:col-span-7 aspect-[16/9] lg:aspect-auto lg:min-h-[275px] overflow-hidden bg-[#050507] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#38BDF8] ${
+                className={`relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[275px] overflow-hidden bg-[#050507] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#38BDF8] ${
                   isImageRight ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
@@ -59,13 +60,13 @@ export function EditorialSpreads({
                   localMediaKey={item.localMediaKey}
                   alt={item.title}
                   title={item.title}
-                  className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06] group-hover:brightness-105"
+                  className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06] group-hover:brightness-105 group-active:scale-[1.04]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-80 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4 sm:p-5"
                 >
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/95 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/95 lg:translate-y-2 lg:group-hover:translate-y-0 transition-transform duration-300">
                     Mở khung hình &rarr;
                   </span>
                 </div>
@@ -76,7 +77,7 @@ export function EditorialSpreads({
               </motion.button>
 
               <div
-                className={`lg:col-span-5 bg-[#08080B] p-5 md:p-7 flex flex-col items-center justify-center text-center relative ${
+                className={`lg:col-span-5 bg-[#08080B] p-4 sm:p-5 md:p-7 flex flex-col items-center justify-center text-center relative ${
                   isImageRight ? 'lg:order-1' : 'lg:order-2'
                 }`}
               >
@@ -93,7 +94,7 @@ export function EditorialSpreads({
                         : `Yêu thích '${item.title}'`
                     }
                     aria-pressed={item.isFavorite}
-                    className="absolute top-3.5 right-3.5 p-1.5 rounded-full text-slate-400 hover:text-[#38BDF8] hover:bg-white/10 transition-colors cursor-pointer"
+                    className="absolute top-2.5 right-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-[#38BDF8] hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     <Heart
                       className={`w-4 h-4 ${
@@ -111,10 +112,10 @@ export function EditorialSpreads({
                   </span>
                 ) : null}
 
-                <div className="max-w-sm flex flex-col items-center space-y-2.5">
+                <div className="max-w-sm flex flex-col items-center space-y-2 sm:space-y-2.5">
                   <BotanicalOrnament
                     category={item.category}
-                    className="w-9 h-9 text-slate-500 transition-all duration-500 group-hover:scale-105 group-hover:text-[#4ADE80]"
+                    className="w-8 h-8 sm:w-9 sm:h-9 text-slate-500 transition-all duration-500 group-hover:scale-105 group-hover:text-[#4ADE80]"
                   />
 
                   <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400 tabular-nums">
@@ -126,7 +127,7 @@ export function EditorialSpreads({
                     onClick={() => onOpenMoment(item)}
                     className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8] rounded-sm"
                   >
-                    <h3 className="font-display text-xl md:text-2xl font-bold text-white group-hover:text-[#38BDF8] transition-colors leading-snug tracking-tight">
+                    <h3 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-white group-hover:text-[#38BDF8] transition-colors leading-snug tracking-tight">
                       {item.title}
                     </h3>
                   </button>
@@ -150,7 +151,7 @@ export function EditorialSpreads({
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => onOpenMoment(item)}
-                    className="mt-0.5 inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4ADE80] border-b border-[#4ADE80]/60 pb-0.5 hover:text-[#38BDF8] hover:border-[#38BDF8] transition-colors cursor-pointer"
+                    className="mt-0.5 inline-flex items-center min-h-[36px] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4ADE80] border-b border-[#4ADE80]/60 pb-0.5 hover:text-[#38BDF8] hover:border-[#38BDF8] transition-colors cursor-pointer"
                   >
                     Xem khoảnh khắc
                   </motion.button>

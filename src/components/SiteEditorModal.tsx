@@ -131,26 +131,29 @@ export function SiteEditorModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="site-editor-title"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={onClose}
         >
           <motion.div
             key="site-editor-panel"
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            initial={{ opacity: 0, scale: 0.98, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 14 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl"
+            exit={{ opacity: 0, scale: 0.98, y: 40 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-5 border-b border-slate-200 flex items-start justify-between gap-4">
+            <div className="sm:hidden pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-slate-300" aria-hidden="true" />
+            </div>
+            <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
                   Tùy chỉnh trực tiếp trên web
                 </p>
                 <h2
                   id="site-editor-title"
-                  className="font-display text-2xl font-bold text-[#0F172A] mt-0.5 tracking-tight"
+                  className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] mt-0.5 tracking-tight"
                 >
                   Chỉnh sửa chữ chạy & tiêu đề trang
                 </h2>
@@ -162,13 +165,13 @@ export function SiteEditorModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng trình chỉnh sửa nội dung"
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="px-6 pt-3 border-b border-slate-200 bg-[#F8FAFC] flex flex-wrap gap-1.5">
+            <div className="px-5 sm:px-6 pt-3 border-b border-slate-200 bg-[#F8FAFC] flex overflow-x-auto no-scrollbar gap-1.5">
               {SECTION_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -176,7 +179,7 @@ export function SiteEditorModal({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`relative px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       isActive
                         ? 'text-[#2563EB]'
                         : 'text-slate-500 hover:text-[#0F172A]'
@@ -195,7 +198,7 @@ export function SiteEditorModal({
               })}
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-5">
+            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
               {activeTab === 'marquee' && (
                 <div className="space-y-4">
                   <div className="p-3.5 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl space-y-1">

@@ -59,6 +59,8 @@ export function MotionButton({
     [disabled, onClick],
   );
 
+  const hasPositionClass = /\b(absolute|fixed|sticky|static)\b/.test(className);
+
   return (
     <motion.button
       ref={buttonRef}
@@ -68,7 +70,7 @@ export function MotionButton({
       whileHover={disabled ? undefined : { y: -1 }}
       whileTap={disabled ? undefined : { scale: 0.94 }}
       transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-      className={`relative overflow-hidden ${className}`}
+      className={`${hasPositionClass ? '' : 'relative '}overflow-hidden ${className}`}
       {...rest}
     >
       {withSheen && !disabled && (
